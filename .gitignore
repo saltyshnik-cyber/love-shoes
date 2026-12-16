@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env*
+*.log
+scripts/fetch_images.pyc
+__pycache__/
