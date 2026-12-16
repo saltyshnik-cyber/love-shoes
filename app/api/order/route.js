@@ -56,26 +56,24 @@ export async function POST(request) {
     return NextResponse.json({ ok: false, error: "Укажите корректный телефон" }, { status: 400 });
   }
 
-  const delivery = DELIVERY.find((option) => option.id === body?.delivery) ?? DELIVERY[0];
-  if (delivery.id !== "pickup" && (city.length < 2 || address.length < 4)) {
-    return NextResponse.json({ ok: false, error: "Укажите город и адрес доставки" }, { status: 400 });
+  const delivery = DELIVERY.find((option) => option.id === body?.delivery) || DELIVERY[0];
+  if (delivery.id !== "pickup" && (!city || !address)) {
+    return NextResponse.json(
+      { ok: false, error: "Укажите город и адрес доставки" },
+      { status: 400 }
+    );
   }
 
-  const order = {
-    id: makeOrderId(),
-    createdAt: new Date().toISOString(),
-    items,
-    subtotal,
-    delivery: { id: delivery.id, label: delivery.label, price: delivery.price },
-    total: subtotal + delivery.price,
-    customer: { name, phone, email, city, address, comment },
-  };
+  const deliveryPrice = delivery.price;
+  const total = subtotal + deliveryPrice;
 
   return NextResponse.json({
     ok: true,
-    orderId: order.id,
+    orderId: makeOrderId(),
+    items,
     subtotal,
-    deliveryPrice: delivery.price,
-    total: order.total,
+    delivery: { id: delivery.id, label: delivery.label, price: deliveryPrice },
+    total,
+    message: "Заказ принят. Менеджер свяжется с вами для подтверждения.",
   });
 }

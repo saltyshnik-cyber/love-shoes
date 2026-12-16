@@ -6,3 +6,5 @@ out/
 *.log
 scripts/fetch_images.pyc
 __pycache__/
+
+.vercel
