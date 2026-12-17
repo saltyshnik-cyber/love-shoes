@@ -1,12 +1,12 @@
 :root {
   --white: #ffffff;
-  --blush: #fdf4f9;
-  --blush-deep: #f9e6f1;
+  --blush: #faf8f5;
+  --blush-deep: #f3eee8;
   --graphite: #2a2a28;
   --muted: #6f6a6d;
   --accent: #d61793;
   --accent-dark: #b30f79;
-  --line: #f0e2ea;
+  --line: #e5ded6;
   --shadow: 0 18px 40px rgba(42, 42, 40, 0.08);
   --radius: 24px;
 }
@@ -23,7 +23,7 @@ body {
   margin: 0;
   font-family: "Manrope", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--graphite);
-  background: var(--white);
+  background: var(--blush);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -67,10 +67,6 @@ p {
 
 .pattern {
   background-color: var(--blush);
-  background-image:
-    radial-gradient(circle at 12px 12px, rgba(214, 23, 147, 0.1) 2px, transparent 2.6px),
-    radial-gradient(circle at 0 0, rgba(214, 23, 147, 0.05) 1.5px, transparent 2px);
-  background-size: 24px 24px, 24px 24px;
 }
 
 /* ---------- Кнопки ---------- */
@@ -342,9 +338,6 @@ p {
 
 .section-blush {
   background-color: var(--blush);
-  background-image:
-    radial-gradient(circle at 12px 12px, rgba(214, 23, 147, 0.07) 2px, transparent 2.6px);
-  background-size: 24px 24px;
 }
 
 .section-head {
@@ -533,6 +526,13 @@ p {
   color: var(--white);
   font-size: 12px;
   font-weight: 700;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .card-body {
@@ -1641,6 +1641,18 @@ p {
 }
 
 /* ---------- Адаптив ---------- */
+
+@media (max-width: 900px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav {
+    display: none;
+  }
+}
 
 @media (max-width: 1000px) {
   .hero-grid {

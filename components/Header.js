@@ -1,3 +1,4 @@
+// C:\Users\yaego\love-shoes\components\Header.js
 "use client";
 
 import Link from "next/link";

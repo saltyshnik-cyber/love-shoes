@@ -68,7 +68,7 @@ export default function HomePage() {
             </div>
 
             <div className="hero-media">
-              <img className="hero-img" src="/products/p01.jpg" alt="Сапоги из натуральной кожи «Аврора»" />
+              <img className="hero-img" src="/products/vk01.jpg" alt="Сапоги из натуральной кожи «Аврора»" />
               <span className="hero-badge">
                 Хит сезона — <b>{formatPrice(PRODUCTS[0].price)}</b>
               </span>
