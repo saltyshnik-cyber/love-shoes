@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import Carousel from "@/components/Carousel";
 import ProductCard from "@/components/ProductCard";
 import { ALL_SIZES, CATEGORIES, PRODUCTS, SEASONS } from "@/lib/products";
 
@@ -22,6 +24,19 @@ export default function CatalogPage() {
     [category, season, size]
   );
 
+  const groups = useMemo(
+    () =>
+      CATEGORIES.filter((name) => name !== "Все")
+        .map((name) => ({
+          name,
+          items: filtered.filter((product) => product.category === name),
+        }))
+        .filter((group) => group.items.length > 0),
+    [filtered]
+  );
+
+  const hasFilters = category !== "Все" || season !== "Все" || size !== "Все";
+
   const reset = () => {
     setCategory("Все");
     setSeason("Все");
@@ -40,23 +55,25 @@ export default function CatalogPage() {
         </div>
       </section>
 
-      <section className="catalog-layout">
+      <div className="catalog-bar">
         <div className="container">
-          <div className="filters">
-            <div className="filter-row">
-              <span className="filter-label">Категория</span>
-              {CATEGORIES.map((item) => (
-                <button
-                  type="button"
-                  key={item}
-                  className={`chip ${category === item ? "chip-active" : ""}`}
-                  onClick={() => setCategory(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-            <div className="filter-row">
+          <div className="catalog-tabs" role="tablist" aria-label="Категории">
+            {CATEGORIES.map((item) => (
+              <button
+                type="button"
+                key={item}
+                role="tab"
+                aria-selected={category === item}
+                className={`tab-pill ${category === item ? "tab-pill-active" : ""}`}
+                onClick={() => setCategory(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <div className="catalog-filters">
+            <div className="filter-chips">
               <span className="filter-label">Сезон</span>
               {SEASONS.map((item) => (
                 <button
@@ -69,7 +86,7 @@ export default function CatalogPage() {
                 </button>
               ))}
             </div>
-            <div className="filter-row">
+            <label className="filter-size">
               <span className="filter-label">Размер</span>
               <select
                 className="select"
@@ -77,25 +94,29 @@ export default function CatalogPage() {
                 onChange={(event) => setSize(event.target.value)}
                 aria-label="Размер"
               >
-                <option value="Все">Любой размер</option>
+                <option value="Все">Любой</option>
                 {UNIQUE_SIZES.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
+            {hasFilters && (
+              <button type="button" className="chip chip-reset" onClick={reset}>
+                Сбросить
+              </button>
+            )}
           </div>
+        </div>
+      </div>
 
+      <section className="catalog-layout">
+        <div className="container">
           <div className="toolbar">
             <span>
               Найдено: <strong>{filtered.length}</strong>
             </span>
-            {(category !== "Все" || season !== "Все" || size !== "Все") && (
-              <button type="button" className="chip" onClick={reset}>
-                Сбросить фильтры
-              </button>
-            )}
           </div>
 
           {filtered.length === 0 ? (
@@ -107,9 +128,32 @@ export default function CatalogPage() {
               </button>
             </div>
           ) : (
-            <div className="grid-products">
-              {filtered.map((product) => (
-                <ProductCard key={product.id} product={product} />
+            <div className="catalog-groups">
+              {groups.map((group) => (
+                <section className="catalog-group" key={group.name}>
+                  <div className="catalog-group-head">
+                    <h2>
+                      {group.name}
+                      <span className="catalog-group-count">{group.items.length}</span>
+                    </h2>
+                    <Link
+                      href={`/catalog?category=${encodeURIComponent(group.name)}`}
+                      className="group-more"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setCategory(group.name);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    >
+                      Смотреть все
+                    </Link>
+                  </div>
+                  <Carousel label={`${group.name} — модели`}>
+                    {group.items.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </Carousel>
+                </section>
               ))}
             </div>
           )}

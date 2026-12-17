@@ -1,20 +1,22 @@
 import Link from "next/link";
 import Carousel from "@/components/Carousel";
-import { CONTACTS, DELIVERY, PRODUCTS, formatPrice } from "@/lib/products";
+import ProductCard from "@/components/ProductCard";
+import { ClockIcon, FeatherIcon, MapPinIcon, PhoneIcon, RulerIcon, TruckIcon } from "@/components/Icons";
+import { CONTACTS, DELIVERY, PRODUCTS } from "@/lib/products";
 
 const PHILOSOPHY = [
   {
-    num: "01",
+    icon: FeatherIcon,
     title: "Натуральные материалы",
     text: "Кожа и замша, тёплые меховые подкладки и колодки, которым комфортно доверять каждый день.",
   },
   {
-    num: "02",
+    icon: RulerIcon,
     title: "Примерка без спешки",
     text: "В бутике в Полевском можно спокойно примерить пару, а мы поможем подобрать размер по стельке.",
   },
   {
-    num: "03",
+    icon: TruckIcon,
     title: "Доставка по России",
     text: "Отправляем СДЭК и Почтой России, самовывоз из бутика на Коммунистической, 5 — бесплатно.",
   },
@@ -31,6 +33,7 @@ export default function HomePage() {
           src="/products/vk04.jpg"
           alt="Высокие сапоги из натуральной кожи"
         />
+        <div className="hero-shade" aria-hidden="true" />
         <div className="container">
           <div className="hero-content">
             <span className="hero-micro">Бутик обуви · Полевской · @27floor</span>
@@ -55,13 +58,18 @@ export default function HomePage() {
             </div>
           </div>
           <div className="philosophy-grid">
-            {PHILOSOPHY.map((item) => (
-              <div className="philosophy-item" key={item.num}>
-                <span className="philo-num">{item.num}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            ))}
+            {PHILOSOPHY.map((item) => {
+              const ItemIcon = item.icon;
+              return (
+                <div className="philosophy-item" key={item.title}>
+                  <span className="icon-bubble">
+                    <ItemIcon size={30} />
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -73,145 +81,77 @@ export default function HomePage() {
               <span className="kicker">Свежий завоз</span>
               <h2>Новинки недели</h2>
             </div>
-            <Link href="/catalog" className="link-more">
-              Весь каталог →
+            <Link href="/catalog" className="group-more">
+              Смотреть все
             </Link>
           </div>
-          <Carousel products={fresh} />
+          <Carousel label="Новинки недели">
+            {fresh.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </Carousel>
         </div>
       </section>
 
-      <section className="store-dark" id="store">
-        <div className="container">
-          <div className="store-grid">
-            <div className="store-photo">
-              <img src="/products/vk10.jpg" alt="Бутик «Люблю обувь» в Полевском" loading="lazy" />
-            </div>
-
-            <div>
-              <span className="kicker">Офлайн-бутик в Полевском</span>
-              <h2>Примерьте пару вживую</h2>
-
-              <div className="store-list">
-                <div className="store-line">
-                  <span className="store-line-icon">⌖</span>
-                  <div>
-                    <small>Адрес</small>
-                    <strong className="store-address">{CONTACTS.address}</strong>
-                  </div>
-                </div>
-                <div className="store-line">
-                  <span className="store-line-icon">◷</span>
-                  <div>
-                    <small>Часы работы</small>
-                    <strong className="store-hours">{CONTACTS.hours}</strong>
-                  </div>
-                </div>
-                <div className="store-line">
-                  <span className="store-line-icon">☎</span>
-                  <div>
-                    <small>Телефон</small>
-                    <strong>
-                      <a href={CONTACTS.phoneHref}>{CONTACTS.phone}</a>
-                    </strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="store-rating">
-                <b>{CONTACTS.rating}</b>
-                <span>рейтинг на Яндекс Картах · ждём в гости</span>
-              </div>
-
-              <a
-                href={CONTACTS.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-accent"
-              >
-                Открыть в Яндекс Картах
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="delivery">
+      <section className="section section-sand" id="delivery">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="kicker">Доставка и оплата</span>
-              <h2>Как получить заказ</h2>
+              <span className="kicker">Доставка</span>
+              <h2>Получите заказ любым способом</h2>
             </div>
           </div>
           <div className="delivery-grid">
-            {DELIVERY.map((item) => (
-              <div className="delivery-card" key={item.id}>
-                <div className="delivery-card-price">
-                  {item.price === 0 ? "0 ₽" : formatPrice(item.price)}
+            {DELIVERY.map((option) => (
+              <div className="delivery-card" key={option.id}>
+                <div className="delivery-card-head">
+                  <h3>{option.label}</h3>
+                  <strong>{option.price === 0 ? "0 ₽" : `${option.price} ₽`}</strong>
                 </div>
-                <h3>{item.label}</h3>
-                <p>{item.note}</p>
+                <span className="delivery-term">{option.term}</span>
+                <p>{option.note}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section section-sand" id="contacts">
+      <section className="section" id="contacts">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="kicker">Связаться с нами</span>
-              <h2>Контакты и реквизиты</h2>
+              <span className="kicker">Контакты</span>
+              <h2>Бутик «{CONTACTS.brand}»</h2>
             </div>
           </div>
-
           <div className="contacts-grid">
-            <div className="contacts-cards">
-              <a href={CONTACTS.phoneHref} className="contact-card">
-                <small>Телефон</small>
+            <a className="contact-card" href={CONTACTS.mapUrl} target="_blank" rel="noreferrer">
+              <span className="icon-bubble">
+                <MapPinIcon size={30} />
+              </span>
+              <div>
+                <span className="contact-label">Адрес</span>
+                <strong>{CONTACTS.address}</strong>
+              </div>
+            </a>
+            <div className="contact-card">
+              <span className="icon-bubble">
+                <ClockIcon size={30} />
+              </span>
+              <div>
+                <span className="contact-label">Часы работы</span>
+                <strong>{CONTACTS.hours}</strong>
+              </div>
+            </div>
+            <a className="contact-card" href={CONTACTS.phoneHref}>
+              <span className="icon-bubble">
+                <PhoneIcon size={30} />
+              </span>
+              <div>
+                <span className="contact-label">Телефон</span>
                 <strong>{CONTACTS.phone}</strong>
-                <span>Звонки и мессенджеры</span>
-              </a>
-              <a href={`mailto:${CONTACTS.email}`} className="contact-card">
-                <small>Почта</small>
-                <strong>{CONTACTS.email}</strong>
-                <span>Для вопросов по заказам</span>
-              </a>
-              <a
-                href={CONTACTS.vk}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-card"
-              >
-                <small>ВКонтакте</small>
-                <strong>vk.ru/27floor</strong>
-                <span>{CONTACTS.vkHandle}</span>
-              </a>
-              <a
-                href={CONTACTS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-card"
-              >
-                <small>Instagram</small>
-                <strong>instagram.com/27floor</strong>
-                <span>{CONTACTS.instagramHandle}</span>
-              </a>
-            </div>
-
-            <div className="info-block">
-              <h2>Реквизиты</h2>
-              <ul className="info-list">
-                <li>
-                  <b>{CONTACTS.seller}</b>
-                </li>
-                <li>ИНН {CONTACTS.inn}</li>
-                <li>{CONTACTS.address}</li>
-                <li>{CONTACTS.hours}</li>
-              </ul>
-            </div>
+              </div>
+            </a>
           </div>
         </div>
       </section>

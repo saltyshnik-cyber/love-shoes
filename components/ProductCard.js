@@ -1,11 +1,27 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { CheckIcon } from "@/components/Icons";
+import { useCart } from "@/components/providers";
 import { formatPrice } from "@/lib/products";
 
 export default function ProductCard({ product }) {
-  const sizesText =
-    product.sizes.length > 1
-      ? `${product.sizes[0]}–${product.sizes[product.sizes.length - 1]}`
-      : String(product.sizes[0]);
+  const [size, setSize] = useState(null);
+  const [error, setError] = useState(false);
+  const [added, setAdded] = useState(false);
+  const { addItem } = useCart();
+
+  const addToCart = () => {
+    if (!size) {
+      setError(true);
+      return;
+    }
+    setError(false);
+    addItem(product, size, 1);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+  };
 
   return (
     <article className="card">
@@ -13,6 +29,7 @@ export default function ProductCard({ product }) {
         <img className="card-img" src={product.image} alt={product.name} loading="lazy" />
         {product.badge && <span className="card-badge">{product.badge}</span>}
       </Link>
+
       <div className="card-body">
         <span className="card-cat">
           {product.category} · {product.season}
@@ -20,11 +37,44 @@ export default function ProductCard({ product }) {
         <h3 className="card-name">
           <Link href={`/product/${product.slug}`}>{product.name}</Link>
         </h3>
-        <span className="card-sizes">Размеры {sizesText}</span>
+        <span className="card-material">{product.material}</span>
+
+        <div className="card-sizes" role="group" aria-label="Выбор размера">
+          {product.sizes.map((value) => (
+            <button
+              type="button"
+              key={value}
+              className={`size-chip ${size === value ? "size-chip-active" : ""}`}
+              onClick={() => {
+                setSize(value);
+                setError(false);
+              }}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+
         <div className="card-price">
           <strong>{formatPrice(product.price)}</strong>
           {product.oldPrice && <s>{formatPrice(product.oldPrice)}</s>}
         </div>
+
+        <button
+          type="button"
+          className={`card-buy ${added ? "card-buy-done" : ""} ${error ? "card-buy-error" : ""}`}
+          onClick={addToCart}
+        >
+          {added ? (
+            <>
+              <CheckIcon size={18} /> В корзине
+            </>
+          ) : error ? (
+            "Выберите размер"
+          ) : (
+            "В корзину"
+          )}
+        </button>
       </div>
     </article>
   );

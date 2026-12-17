@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DELIVERY, formatPrice } from "@/lib/products";
+import { CheckIcon, CloseIcon } from "@/components/Icons";
 import { useCart } from "@/components/providers";
+import { DELIVERY, formatPrice } from "@/lib/products";
 
 const EMPTY_FORM = {
   name: "",
@@ -61,11 +62,6 @@ export default function CartDrawer() {
     }
   };
 
-  const restart = () => {
-    setOrder(null);
-    setError("");
-  };
-
   if (!open) {
     return toast ? <div className="toast">{toast}</div> : null;
   }
@@ -79,83 +75,79 @@ export default function CartDrawer() {
         <div className="cart-head">
           <h2>{order ? "Заказ оформлен" : "Корзина"}</h2>
           <button type="button" className="cart-close" onClick={closeCart} aria-label="Закрыть корзину">
-            ×
+            <CloseIcon size={24} />
           </button>
         </div>
 
-        <div className="cart-body">
-          {order ? (
-            <div className="order-success">
-              <div className="order-success-icon">✓</div>
-              <h3>Спасибо за заказ!</h3>
-              <p>{order.message}</p>
-              <span className="order-success-id">№ {order.orderId}</span>
-              <p>
-                Сумма к оплате: <strong>{formatPrice(order.total)}</strong>
-              </p>
-              <button type="button" className="btn btn-primary" onClick={restart}>
-                Вернуться в каталог
-              </button>
-            </div>
-          ) : items.length === 0 ? (
-            <div className="cart-empty">
-              <strong>В корзине пока пусто</strong>
-              <p>Загляните в каталог — там сапоги, ботинки, кроссовки и детская обувь.</p>
-              <button type="button" className="btn btn-primary" onClick={closeCart}>
-                Перейти к покупкам
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="cart-items">
+        {order ? (
+          <div className="cart-done">
+            <span className="cart-done-icon">
+              <CheckIcon size={34} />
+            </span>
+            <h3>Спасибо за заказ!</h3>
+            <p>Номер заказа: {order.orderId || order.id || "—"}</p>
+            <p>Мы свяжемся с вами в ближайшее время для подтверждения.</p>
+            <button type="button" className="btn btn-primary btn-block" onClick={closeCart}>
+              Продолжить покупки
+            </button>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="cart-empty">
+            <p>Корзина пока пуста</p>
+            <button type="button" className="btn btn-primary btn-block" onClick={closeCart}>
+              Перейти в каталог
+            </button>
+          </div>
+        ) : (
+          <form className="cart-form" onSubmit={submitOrder}>
+            <div className="cart-scroll">
+              <ul className="cart-items">
                 {items.map((item) => (
-                  <div className="cart-item" key={`${item.id}-${item.size}`}>
-                    <img className="cart-item-img" src={item.image} alt={item.name} />
+                  <li className="cart-item" key={`${item.id}-${item.size}`}>
+                    <img src={item.image} alt={item.name} />
                     <div className="cart-item-info">
-                      <div className="cart-item-name">{item.name}</div>
-                      <div className="cart-item-meta">Размер {item.size}</div>
+                      <span className="cart-item-name">{item.name}</span>
+                      <span className="cart-item-meta">Размер {item.size}</span>
                       <div className="cart-item-row">
                         <div className="qty">
                           <button
                             type="button"
-                            onClick={() => changeQty(item.id, item.size, -1)}
-                            aria-label="Уменьшить количество"
+                            onClick={() => changeQty(item.id, item.size, item.qty - 1)}
+                            aria-label="Уменьшить"
                           >
                             −
                           </button>
                           <span>{item.qty}</span>
                           <button
                             type="button"
-                            onClick={() => changeQty(item.id, item.size, 1)}
-                            aria-label="Увеличить количество"
+                            onClick={() => changeQty(item.id, item.size, item.qty + 1)}
+                            aria-label="Увеличить"
                           >
                             +
                           </button>
                         </div>
-                        <span className="cart-item-price">{formatPrice(item.price * item.qty)}</span>
+                        <strong>{formatPrice(item.price * item.qty)}</strong>
                       </div>
-                      <button
-                        type="button"
-                        className="cart-remove"
-                        onClick={() => removeItem(item.id, item.size)}
-                      >
-                        Удалить
-                      </button>
                     </div>
-                  </div>
+                    <button
+                      type="button"
+                      className="cart-item-remove"
+                      onClick={() => removeItem(item.id, item.size)}
+                      aria-label="Удалить товар"
+                    >
+                      <CloseIcon size={18} />
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              <form className="cart-form" onSubmit={submitOrder}>
-                <h3>Оформление заказа</h3>
-
+              <div className="cart-section">
+                <span className="cart-section-title">Способ получения</span>
                 <div className="delivery-options">
                   {DELIVERY.map((option) => (
                     <label
                       key={option.id}
-                      className={`delivery-option ${
-                        deliveryId === option.id ? "delivery-option-active" : ""
-                      }`}
+                      className={`delivery-option ${deliveryId === option.id ? "delivery-option-active" : ""}`}
                     >
                       <input
                         type="radio"
@@ -164,16 +156,22 @@ export default function CartDrawer() {
                         checked={deliveryId === option.id}
                         onChange={() => setDeliveryId(option.id)}
                       />
-                      <div>
-                        <strong>{option.label}</strong>
-                        <span>{option.note}</span>
-                      </div>
-                      <em>{option.price === 0 ? "Бесплатно" : formatPrice(option.price)}</em>
+                      <span className="delivery-radio" aria-hidden="true" />
+                      <span className="delivery-main">
+                        <span className="delivery-name">{option.label}</span>
+                        <span className="delivery-term">{option.term}</span>
+                      </span>
+                      <strong className="delivery-price">
+                        {option.price === 0 ? "0 ₽" : formatPrice(option.price)}
+                      </strong>
                     </label>
                   ))}
                 </div>
+              </div>
 
-                <div className="form-grid">
+              <div className="cart-section">
+                <span className="cart-section-title">Ваши данные</span>
+                <div className="cart-fields">
                   <div className="field">
                     <label htmlFor="order-name">Имя *</label>
                     <input
@@ -188,13 +186,14 @@ export default function CartDrawer() {
                     <label htmlFor="order-phone">Телефон *</label>
                     <input
                       id="order-phone"
+                      type="tel"
                       value={form.phone}
                       onChange={updateField("phone")}
-                      placeholder="+7 912 000 00 00"
+                      placeholder="+7 900 000-00-00"
                       required
                     />
                   </div>
-                  <div className="field field-full">
+                  <div className="field">
                     <label htmlFor="order-email">Email</label>
                     <input
                       id="order-email"
@@ -217,7 +216,7 @@ export default function CartDrawer() {
                         />
                       </div>
                       <div className="field">
-                        <label htmlFor="order-address">Пункт выдачи / адрес *</label>
+                        <label htmlFor="order-address">Пункт выдачи или адрес *</label>
                         <input
                           id="order-address"
                           value={form.address}
@@ -228,44 +227,42 @@ export default function CartDrawer() {
                       </div>
                     </>
                   )}
-                  <div className="field field-full">
+                  <div className="field">
                     <label htmlFor="order-comment">Комментарий</label>
                     <textarea
                       id="order-comment"
+                      rows={3}
                       value={form.comment}
                       onChange={updateField("comment")}
                       placeholder="Пожелания к заказу"
                     />
                   </div>
                 </div>
+              </div>
 
-                {error && <div className="form-error">{error}</div>}
+              {error && <div className="form-error">{error}</div>}
+            </div>
 
-                <div className="cart-total">
-                  <div className="cart-total-row">
-                    <span>Товары</span>
-                    <strong>{formatPrice(subtotal)}</strong>
-                  </div>
-                  <div className="cart-total-row">
-                    <span>{delivery.label}</span>
-                    <strong>{delivery.price === 0 ? "Бесплатно" : formatPrice(delivery.price)}</strong>
-                  </div>
-                  <div className="cart-total-row cart-total-grand">
-                    <span>Итого</span>
-                    <strong>{formatPrice(total)}</strong>
-                  </div>
-                </div>
-
-                <button type="submit" className="btn btn-primary" disabled={sending}>
-                  {sending ? "Отправляем…" : "Оформить заказ"}
-                </button>
-              </form>
-            </>
-          )}
-        </div>
+            <div className="cart-foot">
+              <div className="cart-total-row">
+                <span>Товары</span>
+                <span>{formatPrice(subtotal)}</span>
+              </div>
+              <div className="cart-total-row">
+                <span>{delivery.label}</span>
+                <span>{delivery.price === 0 ? "0 ₽" : formatPrice(delivery.price)}</span>
+              </div>
+              <div className="cart-total-row cart-total-grand">
+                <span>Итого</span>
+                <strong>{formatPrice(total)}</strong>
+              </div>
+              <button type="submit" className="btn btn-accent btn-block" disabled={sending}>
+                {sending ? "Отправляем…" : "Оформить заказ"}
+              </button>
+            </div>
+          </form>
+        )}
       </aside>
-
-      {toast && <div className="toast">{toast}</div>}
     </>
   );
 }

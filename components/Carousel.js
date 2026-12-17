@@ -1,46 +1,32 @@
 "use client";
 
-import { useRef } from "react";
-import ProductCard from "@/components/ProductCard";
+import { Children, useRef } from "react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/Icons";
 
-export default function Carousel({ products }) {
-  const trackRef = useRef(null);
+export default function Carousel({ children, label }) {
+  const track = useRef(null);
 
-  const scrollBy = (direction) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const slide = track.querySelector(".carousel-slide");
-    const step = slide ? slide.offsetWidth + 18 : 300;
-    track.scrollBy({ left: direction * step, behavior: "smooth" });
+  const scrollTrack = (direction) => {
+    const element = track.current;
+    if (!element) return;
+    element.scrollBy({ left: direction * element.clientWidth * 0.8, behavior: "smooth" });
   };
-
-  if (!products.length) return null;
 
   return (
     <div className="carousel">
-      <div className="carousel-track" ref={trackRef}>
-        {products.map((product) => (
-          <div className="carousel-slide" key={product.id}>
-            <ProductCard product={product} />
+      <div className="carousel-track" ref={track} role="list" aria-label={label}>
+        {Children.map(children, (child) => (
+          <div className="carousel-slide" role="listitem">
+            {child}
           </div>
         ))}
       </div>
-      <div className="carousel-controls">
-        <button
-          type="button"
-          className="carousel-btn"
-          onClick={() => scrollBy(-1)}
-          aria-label="Назад"
-        >
-          ←
+      <div className="carousel-nav">
+        <button type="button" className="round-btn" onClick={() => scrollTrack(-1)} aria-label="Назад">
+          <ArrowLeftIcon size={22} />
         </button>
-        <button
-          type="button"
-          className="carousel-btn"
-          onClick={() => scrollBy(1)}
-          aria-label="Вперёд"
-        >
-          →
+        <button type="button" className="round-btn" onClick={() => scrollTrack(1)} aria-label="Вперёд">
+          <ArrowRightIcon size={22} />
         </button>
       </div>
     </div>
