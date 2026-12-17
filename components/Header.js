@@ -1,4 +1,3 @@
-// C:\Users\yaego\love-shoes\components\Header.js
 "use client";
 
 import Link from "next/link";
@@ -15,10 +14,10 @@ export default function Header() {
           <Logo className="logo-svg" />
         </Link>
 
-        <nav className="nav" aria-label="Основная навигация">
+        <nav className="nav hidden md:flex" aria-label="Основная навигация">
           <Link href="/catalog">Каталог</Link>
-          <Link href="/#about">О бутике</Link>
-          <Link href="/#store">Магазин</Link>
+          <Link href="/#philosophy">Философия</Link>
+          <Link href="/#store">Бутик</Link>
           <Link href="/#delivery">Доставка</Link>
           <Link href="/#contacts">Контакты</Link>
         </nav>
