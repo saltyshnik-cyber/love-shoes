@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Фото скоро появится">
+  <rect width="800" height="800" fill="#efe7dc"/>
+  <g fill="none" stroke="#a39284" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 520V330c0-14 12-24 26-24h40c14 0 24 10 28 24l14 52c4 16 16 26 34 30l110 26c26 6 44 26 44 52v30H250z"/>
+    <path d="M250 470h150"/>
+  </g>
+  <text x="400" y="640" text-anchor="middle" font-family="Manrope, Arial, Helvetica, sans-serif" font-size="30" font-weight="600" fill="#7d6f63">Фото скоро появится</text>
+</svg>

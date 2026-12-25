@@ -1,13 +1,11 @@
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/ProductDetail";
-import { PRODUCTS, getProductBySlug } from "@/lib/products";
+import { getProducts, getProductBySlug } from "@/lib/store";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ slug: product.slug }));
-}
+export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }) {
-  const product = getProductBySlug(params.slug);
+export async function generateMetadata({ params }) {
+  const product = await getProductBySlug(params.slug);
   if (!product) {
     return { title: "Товар не найден — Люблю обувь" };
   }
@@ -17,13 +15,14 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function ProductPage({ params }) {
-  const product = getProductBySlug(params.slug);
+export default async function ProductPage({ params }) {
+  const product = await getProductBySlug(params.slug);
   if (!product) notFound();
 
-  const related = PRODUCTS.filter(
-    (item) => item.id !== product.id && (item.category === product.category || item.segment === product.segment)
-  ).slice(0, 4);
+  const products = await getProducts();
+  const related = products
+    .filter((item) => item.id !== product.id && (item.category === product.category || item.segment === product.segment))
+    .slice(0, 4);
 
   return <ProductDetail product={product} related={related} />;
 }

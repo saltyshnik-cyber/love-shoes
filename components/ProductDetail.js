@@ -5,11 +5,14 @@ import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import { CheckIcon } from "@/components/Icons";
 import { useCart } from "@/components/providers";
-import { INSOLE_CM, formatPrice } from "@/lib/products";
+import ColorPicker from "@/components/ColorPicker";
+import { INSOLE_CM, formatPrice, getColors, getGallery } from "@/lib/products";
 
 export default function ProductDetail({ product, related }) {
-  const gallery = product.gallery?.length ? product.gallery : [product.image];
+  const gallery = getGallery(product);
   const [index, setIndex] = useState(0);
+  const colors = getColors(product);
+  const [color, setColor] = useState(colors[0]);
   const [size, setSize] = useState(null);
   const [sizeError, setSizeError] = useState(false);
   const [added, setAdded] = useState(false);
@@ -36,7 +39,7 @@ export default function ProductDetail({ product, related }) {
       return;
     }
     setSizeError(false);
-    addItem(product, size, 1);
+    addItem(product, size, color);
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
     if (openAfter) openCart();
@@ -125,17 +128,16 @@ export default function ProductDetail({ product, related }) {
                   <dt>Материал</dt>
                   <dd>{product.material}</dd>
                 </div>
-                {product.color && (
-                  <div>
-                    <dt>Цвет</dt>
-                    <dd>{product.color}</dd>
-                  </div>
-                )}
                 <div>
                   <dt>Сезон</dt>
                   <dd>{product.season}</dd>
                 </div>
               </dl>
+
+              <div className="product-colors">
+                <span className="field-label">Цвет</span>
+                <ColorPicker colors={colors} value={color} onChange={setColor} />
+              </div>
 
               <div className="product-sizes">
                 <span className="field-label">Размер</span>

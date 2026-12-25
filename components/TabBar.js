@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BagIcon, GridIcon, HomeIcon, StoreIcon } from "@/components/Icons";
+import { BagIcon, GridIcon, HomeIcon, SparkIcon } from "@/components/Icons";
 import { useCart } from "@/components/providers";
 
 export default function TabBar() {
@@ -20,9 +20,9 @@ export default function TabBar() {
         <GridIcon size={24} />
         <span>Каталог</span>
       </Link>
-      <Link href="/#contacts" className="tab">
-        <StoreIcon size={24} />
-        <span>Магазин</span>
+      <Link href="/#new" className="tab">
+        <SparkIcon size={24} />
+        <span>Новинки</span>
       </Link>
       <button type="button" className="tab" onClick={openCart}>
         <span className="tab-icon">

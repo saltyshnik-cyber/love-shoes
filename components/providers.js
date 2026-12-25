@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { getImage } from "@/lib/products";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "love-shoes-cart";
@@ -20,7 +21,8 @@ export function CartProvider({ children }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(parsed)) setItems(parsed);
+      // Позиции из старой версии корзины без цвета сервер не примет.
+      if (Array.isArray(parsed)) setItems(parsed.filter((item) => item.color));
     } catch {
       setItems([]);
     }
@@ -64,9 +66,10 @@ export function CartProvider({ children }) {
   }, []);
 
   const addItem = useCallback(
-    (product, size, qty = 1) => {
+    (product, size, color, qty = 1) => {
       setItems((prev) => {
-        const index = prev.findIndex((item) => item.id === product.id && item.size === size);
+        const key = `${product.id}-${size}-${color}`;
+        const index = prev.findIndex((item) => item.key === key);
         if (index >= 0) {
           const next = [...prev];
           next[index] = { ...next[index], qty: Math.min(9, next[index].qty + qty) };
@@ -75,10 +78,12 @@ export function CartProvider({ children }) {
         return [
           ...prev,
           {
+            key,
+            color,
             id: product.id,
             slug: product.slug,
             name: product.name,
-            image: product.image,
+            image: getImage(product),
             price: product.price,
             size,
             qty: Math.min(9, Math.max(1, qty)),
@@ -90,11 +95,11 @@ export function CartProvider({ children }) {
     [showToast]
   );
 
-  const changeQty = useCallback((id, size, delta) => {
+  const changeQty = useCallback((key, delta) => {
     setItems((prev) =>
       prev
         .map((item) =>
-          item.id === id && item.size === size
+          item.key === key
             ? { ...item, qty: Math.min(9, Math.max(0, item.qty + delta)) }
             : item
         )
@@ -102,8 +107,8 @@ export function CartProvider({ children }) {
     );
   }, []);
 
-  const removeItem = useCallback((id, size) => {
-    setItems((prev) => prev.filter((item) => !(item.id === id && item.size === size)));
+  const removeItem = useCallback((key) => {
+    setItems((prev) => prev.filter((item) => item.key !== key));
   }, []);
 
   const clear = useCallback(() => setItems([]), []);

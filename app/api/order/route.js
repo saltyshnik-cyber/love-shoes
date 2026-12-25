@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { DELIVERY, PRODUCTS } from "@/lib/products";
+import { DELIVERY, getColors } from "@/lib/products";
+import { placeOrder } from "@/lib/orders";
+import { getProducts } from "@/lib/store";
+import { SELLER } from "@/lib/site-config";
 
 function makeOrderId() {
-  const now = new Date();
-  const pad = (value) => String(value).padStart(2, "0");
-  const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
   const code = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `LO-${date}-${code}`;
 }
@@ -13,67 +14,89 @@ function clean(value, max = 300) {
   return String(value ?? "").trim().slice(0, max);
 }
 
+function fail(error, status = 400) {
+  return NextResponse.json({ ok: false, error }, { status });
+}
+
+function buildItem(raw, products) {
+  const product = products.find((item) => item.id === raw?.id);
+  const size = Number(raw?.size);
+  if (!product || !product.sizes.includes(size) || !getColors(product).includes(raw?.color)) {
+    return null;
+  }
+  const qty = Math.min(9, Math.max(1, Math.floor(Number(raw.qty)) || 1));
+  const { id, name, price } = product;
+  return { id, name, color: raw.color, size, qty, price, sum: price * qty };
+}
+
+function readCustomer(source = {}) {
+  return {
+    name: clean(source.name, 120),
+    phone: clean(source.phone, 40),
+    telegram: clean(source.telegram, 60),
+    email: clean(source.email, 120),
+    city: clean(source.city, 120),
+    address: clean(source.address, 300),
+    comment: clean(source.comment, 600),
+  };
+}
+
+function findCustomerError(customer) {
+  if (customer.name.length < 2) return "Укажите имя";
+  if (customer.phone.replace(/\D/g, "").length < 10) return "Укажите корректный телефон";
+  if (!customer.city || !customer.address) return "Укажите город и адрес доставки";
+  return null;
+}
+
 export async function POST(request) {
   let body;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Некорректный запрос" }, { status: 400 });
+    return fail("Некорректный запрос");
   }
 
-  const rawItems = Array.isArray(body?.items) ? body.items : [];
-  if (!rawItems.length) {
-    return NextResponse.json({ ok: false, error: "Корзина пуста" }, { status: 400 });
+  if (body?.consent !== true) return fail("Нужно согласие с офертой и политикой обработки данных");
+
+  const rawItems = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
+  if (!rawItems.length) return fail("Корзина пуста");
+
+  const products = await getProducts();
+  const items = rawItems.map((raw) => buildItem(raw, products));
+  if (items.includes(null)) return fail("Товар, цвет или размер недоступен. Очистите корзину.");
+
+  const customer = readCustomer(body.customer);
+  const customerError = findCustomerError(customer);
+  if (customerError) return fail(customerError);
+
+  const delivery = DELIVERY.find((option) => option.id === body.delivery);
+  if (!delivery) return fail("Выберите способ доставки");
+
+  const subtotal = items.reduce((sum, item) => sum + item.sum, 0);
+  const order = {
+    id: makeOrderId(),
+    createdAt: new Date().toISOString(),
+    status: "new",
+    consentAt: new Date().toISOString(),
+    items,
+    subtotal,
+    delivery: { id: delivery.id, label: delivery.label, price: delivery.price },
+    total: subtotal + delivery.price,
+    customer,
+  };
+
+  const { saved, notified } = await placeOrder(order);
+  if (!saved && !notified) {
+    return fail(`Не удалось оформить заказ. Позвоните нам: ${SELLER.phone}.`, 503);
   }
-
-  const items = [];
-  let subtotal = 0;
-
-  for (const raw of rawItems) {
-    const product = PRODUCTS.find((item) => item.id === raw?.id);
-    const size = Number(raw?.size);
-    if (!product || !product.sizes.includes(size)) {
-      return NextResponse.json({ ok: false, error: "Товар или размер недоступен" }, { status: 400 });
-    }
-    const qty = Math.min(9, Math.max(1, Math.floor(Number(raw?.qty)) || 1));
-    const sum = product.price * qty;
-    subtotal += sum;
-    items.push({ id: product.id, name: product.name, size, qty, price: product.price, sum });
-  }
-
-  const customer = body?.customer ?? {};
-  const name = clean(customer.name, 120);
-  const phone = clean(customer.phone, 40);
-  const email = clean(customer.email, 120);
-  const city = clean(customer.city, 120);
-  const address = clean(customer.address, 300);
-  const comment = clean(customer.comment, 600);
-
-  if (name.length < 2) {
-    return NextResponse.json({ ok: false, error: "Укажите имя" }, { status: 400 });
-  }
-  if (phone.replace(/\D/g, "").length < 10) {
-    return NextResponse.json({ ok: false, error: "Укажите корректный телефон" }, { status: 400 });
-  }
-
-  const delivery = DELIVERY.find((option) => option.id === body?.delivery) || DELIVERY[0];
-  if (delivery.id !== "pickup" && (!city || !address)) {
-    return NextResponse.json(
-      { ok: false, error: "Укажите город и адрес доставки" },
-      { status: 400 }
-    );
-  }
-
-  const deliveryPrice = delivery.price;
-  const total = subtotal + deliveryPrice;
 
   return NextResponse.json({
     ok: true,
-    orderId: makeOrderId(),
+    orderId: order.id,
     items,
     subtotal,
-    delivery: { id: delivery.id, label: delivery.label, price: deliveryPrice },
-    total,
+    delivery: order.delivery,
+    total: order.total,
     message: "Заказ принят. Менеджер свяжется с вами для подтверждения.",
   });
 }

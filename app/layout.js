@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./store.css";
 import { CartProvider } from "@/components/providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -6,9 +7,9 @@ import TabBar from "@/components/TabBar";
 import CartDrawer from "@/components/CartDrawer";
 
 export const metadata = {
-  title: "Люблю обувь — бутик женской и детской обуви в Полевском",
+  title: "Люблю обувь — интернет-магазин женской обуви",
   description:
-    "Женская и детская обувь из натуральной кожи и замши: сапоги, ботинки, кроссовки и лоферы. Размеры 35–41. Самовывоз в Полевском, СДЭК и Почта России.",
+    "Женская обувь из натуральной кожи и замши. Примерка при доставке по Екатеринбургу, отправка по России. Доставка 400 ₽.",
 };
 
 export const viewport = {

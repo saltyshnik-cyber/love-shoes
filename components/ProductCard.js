@@ -4,9 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckIcon } from "@/components/Icons";
 import { useCart } from "@/components/providers";
-import { formatPrice } from "@/lib/products";
+import ColorPicker from "@/components/ColorPicker";
+import { formatPrice, getColors, getImage } from "@/lib/products";
 
 export default function ProductCard({ product }) {
+  const colors = getColors(product);
+  const [color, setColor] = useState(colors[0]);
   const [size, setSize] = useState(null);
   const [error, setError] = useState(false);
   const [added, setAdded] = useState(false);
@@ -18,7 +21,7 @@ export default function ProductCard({ product }) {
       return;
     }
     setError(false);
-    addItem(product, size, 1);
+    addItem(product, size, color);
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
   };
@@ -26,7 +29,7 @@ export default function ProductCard({ product }) {
   return (
     <article className="card">
       <Link href={`/product/${product.slug}`} className="card-media" aria-label={product.name}>
-        <img className="card-img" src={product.image} alt={product.name} loading="lazy" />
+        <img className="card-img" src={getImage(product)} alt={product.name} loading="lazy" />
         {product.badge && <span className="card-badge">{product.badge}</span>}
       </Link>
 
@@ -38,6 +41,8 @@ export default function ProductCard({ product }) {
           <Link href={`/product/${product.slug}`}>{product.name}</Link>
         </h3>
         <span className="card-material">{product.material}</span>
+
+        <ColorPicker colors={colors} value={color} onChange={setColor} />
 
         <div className="card-sizes" role="group" aria-label="Выбор размера">
           {product.sizes.map((value) => (

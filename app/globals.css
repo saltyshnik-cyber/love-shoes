@@ -182,7 +182,7 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   gap: 28px;
-  min-height: 76px;
+  min-height: 116px;
 }
 
 .brand {
@@ -1679,7 +1679,7 @@ a.contact-card:hover {
   }
 
   .header-inner {
-    min-height: 64px;
+    min-height: 92px;
   }
 
   .brand-logo {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { CheckIcon, CloseIcon } from "@/components/Icons";
 import { useCart } from "@/components/providers";
 import { DELIVERY, formatPrice } from "@/lib/products";
@@ -8,28 +9,41 @@ import { DELIVERY, formatPrice } from "@/lib/products";
 const EMPTY_FORM = {
   name: "",
   phone: "",
+  telegram: "",
   email: "",
   city: "",
   address: "",
   comment: "",
 };
 
+const FIELDS = [
+  { key: "name", label: "Имя", placeholder: "Как к вам обращаться", required: true },
+  { key: "phone", label: "Телефон", type: "tel", placeholder: "+7 900 000-00-00", required: true },
+  { key: "telegram", label: "Telegram", placeholder: "@username, необязательно" },
+  { key: "email", label: "Email", type: "email", placeholder: "необязательно" },
+  { key: "city", label: "Город", placeholder: "Екатеринбург", required: true },
+  { key: "address", label: "Адрес или пункт выдачи", placeholder: "Улица, дом, квартира", required: true },
+];
+
 export default function CartDrawer() {
   const { items, subtotal, open, closeCart, changeQty, removeItem, clear, toast } = useCart();
-  const [deliveryId, setDeliveryId] = useState("pickup");
+  const [deliveryId, setDeliveryId] = useState(DELIVERY[0].id);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState(null);
 
-  const delivery = useMemo(
-    () => DELIVERY.find((option) => option.id === deliveryId) || DELIVERY[0],
-    [deliveryId]
-  );
+  const delivery = DELIVERY.find((option) => option.id === deliveryId);
   const total = subtotal + delivery.price;
 
   const updateField = (key) => (event) => {
     setForm((prev) => ({ ...prev, [key]: event.target.value }));
+  };
+
+  const close = () => {
+    setOrder(null);
+    closeCart();
   };
 
   const submitOrder = async (event) => {
@@ -41,9 +55,10 @@ export default function CartDrawer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map(({ id, size, qty }) => ({ id, size, qty })),
+          items: items.map(({ id, size, color, qty }) => ({ id, size, color, qty })),
           customer: form,
           delivery: deliveryId,
+          consent,
         }),
       });
       const data = await response.json();
@@ -54,7 +69,7 @@ export default function CartDrawer() {
       setOrder(data);
       clear();
       setForm(EMPTY_FORM);
-      setDeliveryId("pickup");
+      setConsent(false);
     } catch {
       setError("Нет связи с сервером. Проверьте интернет и попробуйте снова.");
     } finally {
@@ -66,15 +81,13 @@ export default function CartDrawer() {
     return toast ? <div className="toast">{toast}</div> : null;
   }
 
-  const needAddress = delivery.id !== "pickup";
-
   return (
     <>
-      <div className="cart-overlay" onClick={closeCart} aria-hidden="true" />
+      <div className="cart-overlay" onClick={close} aria-hidden="true" />
       <aside className="cart-panel" aria-label="Корзина">
         <div className="cart-head">
           <h2>{order ? "Заказ оформлен" : "Корзина"}</h2>
-          <button type="button" className="cart-close" onClick={closeCart} aria-label="Закрыть корзину">
+          <button type="button" className="cart-close" onClick={close} aria-label="Закрыть корзину">
             <CloseIcon size={24} />
           </button>
         </div>
@@ -85,44 +98,38 @@ export default function CartDrawer() {
               <CheckIcon size={34} />
             </span>
             <h3>Спасибо за заказ!</h3>
-            <p>Номер заказа: {order.orderId || order.id || "—"}</p>
-            <p>Мы свяжемся с вами в ближайшее время для подтверждения.</p>
-            <button type="button" className="btn btn-primary btn-block" onClick={closeCart}>
+            <p>Номер заказа: {order.orderId}</p>
+            <p>{order.message}</p>
+            <button type="button" className="btn btn-primary btn-block" onClick={close}>
               Продолжить покупки
             </button>
           </div>
         ) : items.length === 0 ? (
           <div className="cart-empty">
             <p>Корзина пока пуста</p>
-            <button type="button" className="btn btn-primary btn-block" onClick={closeCart}>
+            <Link href="/catalog" className="btn btn-primary btn-block" onClick={close}>
               Перейти в каталог
-            </button>
+            </Link>
           </div>
         ) : (
           <form className="cart-form" onSubmit={submitOrder}>
             <div className="cart-scroll">
               <ul className="cart-items">
                 {items.map((item) => (
-                  <li className="cart-item" key={`${item.id}-${item.size}`}>
+                  <li className="cart-item" key={item.key}>
                     <img src={item.image} alt={item.name} />
                     <div className="cart-item-info">
                       <span className="cart-item-name">{item.name}</span>
-                      <span className="cart-item-meta">Размер {item.size}</span>
+                      <span className="cart-item-meta">
+                        {item.color} · размер {item.size}
+                      </span>
                       <div className="cart-item-row">
                         <div className="qty">
-                          <button
-                            type="button"
-                            onClick={() => changeQty(item.id, item.size, item.qty - 1)}
-                            aria-label="Уменьшить"
-                          >
+                          <button type="button" onClick={() => changeQty(item.key, -1)} aria-label="Уменьшить">
                             −
                           </button>
                           <span>{item.qty}</span>
-                          <button
-                            type="button"
-                            onClick={() => changeQty(item.id, item.size, item.qty + 1)}
-                            aria-label="Увеличить"
-                          >
+                          <button type="button" onClick={() => changeQty(item.key, 1)} aria-label="Увеличить">
                             +
                           </button>
                         </div>
@@ -132,7 +139,7 @@ export default function CartDrawer() {
                     <button
                       type="button"
                       className="cart-item-remove"
-                      onClick={() => removeItem(item.id, item.size)}
+                      onClick={() => removeItem(item.key)}
                       aria-label="Удалить товар"
                     >
                       <CloseIcon size={18} />
@@ -161,86 +168,29 @@ export default function CartDrawer() {
                         <span className="delivery-name">{option.label}</span>
                         <span className="delivery-term">{option.term}</span>
                       </span>
-                      <strong className="delivery-price">
-                        {option.price === 0 ? "0 ₽" : formatPrice(option.price)}
-                      </strong>
+                      <span className="delivery-price">{formatPrice(option.price)}</span>
                     </label>
                   ))}
                 </div>
               </div>
 
-              <div className="cart-section">
-                <span className="cart-section-title">Ваши данные</span>
-                <div className="cart-fields">
-                  <div className="field">
-                    <label htmlFor="order-name">Имя *</label>
-                    <input
-                      id="order-name"
-                      value={form.name}
-                      onChange={updateField("name")}
-                      placeholder="Как к вам обращаться"
-                      required
-                    />
+              <div className="cart-fields">
+                {FIELDS.map(({ key, label, type = "text", ...props }) => (
+                  <div className="field" key={key}>
+                    <label htmlFor={`order-${key}`}>{label}</label>
+                    <input id={`order-${key}`} type={type} value={form[key]} onChange={updateField(key)} {...props} />
                   </div>
-                  <div className="field">
-                    <label htmlFor="order-phone">Телефон *</label>
-                    <input
-                      id="order-phone"
-                      type="tel"
-                      value={form.phone}
-                      onChange={updateField("phone")}
-                      placeholder="+7 900 000-00-00"
-                      required
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="order-email">Email</label>
-                    <input
-                      id="order-email"
-                      type="email"
-                      value={form.email}
-                      onChange={updateField("email")}
-                      placeholder="необязательно"
-                    />
-                  </div>
-                  {needAddress && (
-                    <>
-                      <div className="field">
-                        <label htmlFor="order-city">Город *</label>
-                        <input
-                          id="order-city"
-                          value={form.city}
-                          onChange={updateField("city")}
-                          placeholder="Полевской"
-                          required
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor="order-address">Пункт выдачи или адрес *</label>
-                        <input
-                          id="order-address"
-                          value={form.address}
-                          onChange={updateField("address")}
-                          placeholder="Адрес доставки"
-                          required
-                        />
-                      </div>
-                    </>
-                  )}
-                  <div className="field">
-                    <label htmlFor="order-comment">Комментарий</label>
-                    <textarea
-                      id="order-comment"
-                      rows={3}
-                      value={form.comment}
-                      onChange={updateField("comment")}
-                      placeholder="Пожелания к заказу"
-                    />
-                  </div>
+                ))}
+                <div className="field">
+                  <label htmlFor="order-comment">Комментарий</label>
+                  <textarea
+                    id="order-comment"
+                    placeholder="Пожелания к заказу"
+                    value={form.comment}
+                    onChange={updateField("comment")}
+                  />
                 </div>
               </div>
-
-              {error && <div className="form-error">{error}</div>}
             </div>
 
             <div className="cart-foot">
@@ -249,14 +199,23 @@ export default function CartDrawer() {
                 <span>{formatPrice(subtotal)}</span>
               </div>
               <div className="cart-total-row">
-                <span>{delivery.label}</span>
-                <span>{delivery.price === 0 ? "0 ₽" : formatPrice(delivery.price)}</span>
+                <span>Доставка</span>
+                <span>{formatPrice(delivery.price)}</span>
               </div>
               <div className="cart-total-row cart-total-grand">
                 <span>Итого</span>
                 <strong>{formatPrice(total)}</strong>
               </div>
-              <button type="submit" className="btn btn-accent btn-block" disabled={sending}>
+              <label className="consent">
+                <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+                <span>
+                  Принимаю условия{" "}
+                  <Link href="/oferta" target="_blank">оферты</Link> и{" "}
+                  <Link href="/privacy" target="_blank">политики обработки персональных данных</Link>
+                </span>
+              </label>
+              {error && <span className="form-error">{error}</span>}
+              <button type="submit" className="btn btn-accent btn-block" disabled={!consent || sending}>
                 {sending ? "Отправляем…" : "Оформить заказ"}
               </button>
             </div>

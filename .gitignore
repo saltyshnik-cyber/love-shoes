@@ -4,6 +4,8 @@ out/
 .vercel/
 .env*
 *.log
+data/
+*.bak
 scripts/fetch_images.pyc
 __pycache__/
 
