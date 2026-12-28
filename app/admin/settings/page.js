@@ -9,14 +9,6 @@ const FIELDS = [
   { key: "heroTitle", label: "Заголовок на главной" },
   { key: "heroLead", label: "Подзаголовок на главной", textarea: true },
   { key: "description", label: "Короткое описание магазина", textarea: true },
-  { key: "sellerName", label: "Юр. название (ИП)" },
-  { key: "inn", label: "ИНН" },
-  { key: "ogrnip", label: "ОГРНИП (заглушка, ждём от клиентки)" },
-  { key: "phone", label: "Телефон" },
-  { key: "email", label: "Email" },
-  { key: "messengerHandle", label: "Мессенджер / ник" },
-  { key: "vk", label: "Ссылка ВКонтакте" },
-  { key: "instagram", label: "Ссылка Instagram" },
 ];
 
 async function uploadFile(file, folder) {
@@ -102,7 +94,7 @@ export default function AdminSettingsPage() {
       <div className="admin-head">
         <div>
           <h1>Тексты и настройки</h1>
-          <p className="admin-muted">Название, баннер, контакты и юр. реквизиты магазина.</p>
+          <p className="admin-muted">Название, баннер и тексты магазина.</p>
         </div>
         <button type="button" className="admin-btn admin-btn-primary" onClick={save} disabled={saving}>
           {saving ? "Сохраняю…" : "Сохранить"}

@@ -19,7 +19,12 @@ export default function LegalPage({ title, sections }) {
           <br />
           ИНН {SELLER.inn}, ОГРНИП {SELLER.ogrnip}
           <br />
-          Телефон: {SELLER.phone}, email: {SELLER.email}, мессенджер: {SELLER.messengerHandle}
+          Расчётный счёт {SELLER.account} в {SELLER.bank}
+          <br />
+          БИК {SELLER.bik}, корр. счёт {SELLER.corrAccount}
+          <br />
+          Телефон: <a href={SELLER.phoneHref}>{SELLER.phone}</a>, email:{" "}
+          <a href={`mailto:${SELLER.email}`}>{SELLER.email}</a>, мессенджер: {SELLER.messengerHandle}
         </p>
       </article>
     </section>
